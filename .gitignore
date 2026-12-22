@@ -1,0 +1,18 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+*.log
+.DS_Store
+*.db
+
+# Personal data: only sample files in data/ are committed
+data/*
+!data/README.md
+!data/sample_*
