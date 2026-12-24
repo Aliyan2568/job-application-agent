@@ -1,5 +1,6 @@
 """Client for the public Greenhouse job board API."""
 
+import logging
 from html import unescape
 from typing import Any
 from urllib.parse import quote
@@ -15,6 +16,8 @@ from app.sources.work_mode import detect_work_mode
 
 API_URL = "https://boards-api.greenhouse.io/v1/boards"
 
+logger = logging.getLogger(__name__)
+
 
 def fetch_jobs(client: httpx.Client, board: CompanyBoard) -> list[Job]:
     """Return every open posting on a company's Greenhouse board."""
@@ -23,7 +26,16 @@ def fetch_jobs(client: httpx.Client, board: CompanyBoard) -> list[Job]:
     if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
         raise SourceError(f"{url}: unexpected response format")
 
-    return [parse_job(posting, board) for posting in data["jobs"]]
+    jobs = []
+    for posting in data["jobs"]:
+        try:
+            jobs.append(parse_job(posting, board))
+        except (KeyError, TypeError, AttributeError, ValueError) as error:
+            # One malformed posting should not hide the rest of the board
+            logger.warning(
+                "Skipped a malformed posting on %s: %s", board.board, type(error).__name__
+            )
+    return jobs
 
 
 def parse_job(posting: dict[str, Any], board: CompanyBoard) -> Job:

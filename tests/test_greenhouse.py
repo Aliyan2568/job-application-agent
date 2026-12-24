@@ -71,3 +71,11 @@ def test_fetch_empty_board():
 def test_fetch_rejects_unexpected_format(body):
     with pytest.raises(SourceError, match="unexpected response format"):
         fetch_jobs(client_returning(body), BOARD)
+
+
+@pytest.mark.parametrize("broken", [{}, None, {"id": 1, "title": "", "absolute_url": "x"}])
+def test_fetch_skips_malformed_posting(payload, caplog, broken):
+    payload["jobs"].insert(0, broken)
+    jobs = fetch_jobs(client_returning(payload), BOARD)
+    assert len(jobs) == 2
+    assert "Skipped a malformed posting on acme" in caplog.text
