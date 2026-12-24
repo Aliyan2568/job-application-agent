@@ -45,3 +45,32 @@ def test_other_error_status_is_reported():
 def test_invalid_json_is_reported():
     with pytest.raises(SourceError, match="not valid JSON"):
         get_json(client_returning(httpx.Response(200, text="<html>")), URL)
+
+
+@pytest.fixture
+def waits(monkeypatch):
+    """Record retry waits instead of sleeping."""
+    recorded = []
+    monkeypatch.setattr(http_client.time, "sleep", recorded.append)
+    return recorded
+
+
+@pytest.mark.parametrize("failure", [httpx.Response(503), httpx.ConnectError("offline")])
+def test_temporary_failure_is_retried(waits, failure):
+    client = client_returning(failure, httpx.Response(200, json=[1]))
+    assert get_json(client, URL) == [1]
+    assert waits == [1]
+
+
+def test_gives_up_after_three_attempts(waits):
+    client = client_returning(*[httpx.Response(500)] * 3)
+    with pytest.raises(SourceError, match="HTTP 500 after 3 attempts"):
+        get_json(client, URL)
+    assert waits == [1, 3]
+
+
+@pytest.mark.parametrize(("header", "expected"), [("5", 5), ("9999", 30), ("soon", 1)])
+def test_retry_after_header(waits, header, expected):
+    limited = httpx.Response(429, headers={"Retry-After": header})
+    get_json(client_returning(limited, httpx.Response(200, json=[])), URL)
+    assert waits == [expected]
