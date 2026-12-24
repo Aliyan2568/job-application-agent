@@ -1,0 +1,31 @@
+{
+  "name": "Sam Sample",
+  "summary": "Computer science student who builds Python APIs and data pipelines.",
+  "skills": ["Python", "SQL", "FastAPI", "PostgreSQL", "Git", "pytest"],
+  "experience": [
+    {
+      "title": "Software Engineering Intern",
+      "company": "Example Logistics",
+      "start_date": "2026-05-18",
+      "end_date": "2026-08-14",
+      "bullets": [
+        "Built a FastAPI service that validates shipment records before they reach the database",
+        "Added pytest coverage for the import pipeline and ran it in GitHub Actions"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "school": "Example State University",
+      "degree": "BS in Computer Science",
+      "graduation_year": 2027
+    }
+  ],
+  "projects": [
+    {
+      "name": "Weather Data Pipeline",
+      "technologies": ["Python", "PostgreSQL"],
+      "bullets": ["Collected daily weather data and stored it in PostgreSQL for reporting"]
+    }
+  ]
+}
