@@ -6,7 +6,8 @@ application themselves.
 
 `fetch jobs -> filter -> score against resume -> draft materials -> review -> track status`
 
-**Status:** project skeleton. No features are implemented yet.
+**Status:** early development. Settings, data models, and input file loading are
+done. Fetching and scoring jobs are not implemented yet.
 
 ## Structure
 
@@ -19,6 +20,22 @@ application themselves.
 | `app/routes/` | API endpoints |
 | `data/` | Sample resume and local data |
 | `tests/` | Test suite |
+
+## Setup
+
+Requires Python 3.11 or newer. In PowerShell:
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+pytest
+```
+
+The app uses the sample files in `data/` by default. To use your own, copy them
+to `data/resume.json` and `data/preferences.json`, edit the copies, and update the
+paths in `.env`. Git ignores both `.env` and your copies.
 
 ## Roadmap
 
