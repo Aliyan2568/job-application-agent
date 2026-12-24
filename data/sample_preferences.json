@@ -1,0 +1,12 @@
+{
+  "companies": [
+    {"company": "Figma", "source": "greenhouse", "board": "figma"},
+    {"company": "Palantir", "source": "lever", "board": "palantir"},
+    {"company": "Ramp", "source": "ashby", "board": "ramp"}
+  ],
+  "title_keywords": ["software engineer", "backend", "data engineer"],
+  "excluded_title_keywords": ["manager", "director"],
+  "locations": ["New York", "San Francisco"],
+  "include_remote": true,
+  "seniority_levels": ["intern", "entry"]
+}
