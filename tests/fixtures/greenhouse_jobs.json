@@ -1,0 +1,23 @@
+{
+  "jobs": [
+    {
+      "id": 1001,
+      "title": " Backend Engineer ",
+      "absolute_url": "https://example.com/jobs/1001",
+      "location": {"name": "Remote - US"},
+      "first_published": "2026-12-01T09:00:00-05:00",
+      "content": "&lt;h2&gt;About&lt;/h2&gt;&lt;p&gt;Research &amp;amp; tools&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Python&lt;/li&gt;&lt;/ul&gt;",
+      "departments": [{"id": 1, "name": "Engineering"}]
+    },
+    {
+      "id": 1002,
+      "title": "Data Analyst",
+      "absolute_url": "https://example.com/jobs/1002",
+      "location": {"name": "N/A"},
+      "first_published": null,
+      "content": "",
+      "departments": []
+    }
+  ],
+  "meta": {"total": 2}
+}
