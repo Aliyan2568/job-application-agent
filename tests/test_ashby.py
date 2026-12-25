@@ -4,8 +4,9 @@ import pytest
 
 from app.schemas.common import WorkMode
 from app.schemas.preferences import CompanyBoard
-from app.sources.ashby import parse_job
-from tests.helpers import load_fixture
+from app.sources.ashby import fetch_jobs, parse_job
+from app.sources.http_client import SourceError
+from tests.helpers import client_returning, load_fixture
 
 BOARD = CompanyBoard(company="Acme", source="ashby", board="acme")
 
@@ -36,3 +37,21 @@ def test_parse_posting_with_missing_details(payload):
     assert job.work_mode is WorkMode.UNKNOWN
     assert job.department == ""
     assert job.posted_at is None
+
+
+def test_fetch_requests_the_board(payload):
+    requests = []
+    jobs = fetch_jobs(client_returning(payload, requests), BOARD)
+    assert [job.external_id for job in jobs] == ["cccc-3333", "dddd-4444"]
+    assert str(requests[0].url) == "https://api.ashbyhq.com/posting-api/job-board/acme"
+
+
+@pytest.mark.parametrize("body", [[], {}, {"jobs": None}])
+def test_fetch_rejects_unexpected_format(body):
+    with pytest.raises(SourceError, match="unexpected response format"):
+        fetch_jobs(client_returning(body), BOARD)
+
+
+def test_fetch_skips_malformed_posting(payload):
+    payload["jobs"] += [{}, None]
+    assert len(fetch_jobs(client_returning(payload), BOARD)) == 2
