@@ -1,0 +1,25 @@
+[
+  {
+    "id": "aaaa-1111",
+    "text": "Backend Engineer",
+    "hostedUrl": "https://example.com/acme/aaaa-1111",
+    "createdAt": 1764579600000,
+    "workplaceType": "hybrid",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "New York, NY",
+      "team": "Platform",
+      "allLocations": ["New York, NY", "Denver, CO"]
+    },
+    "description": "<div>About Acme</div>",
+    "lists": [{"text": "What We Require", "content": "<li>Python</li><li>SQL</li>"}],
+    "additional": "<div>Benefits</div>"
+  },
+  {
+    "id": "bbbb-2222",
+    "text": "Data Analyst",
+    "hostedUrl": "https://example.com/acme/bbbb-2222",
+    "workplaceType": "unspecified",
+    "categories": {"location": "Remote - US"}
+  }
+]
