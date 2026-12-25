@@ -1,0 +1,29 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "cccc-3333",
+      "title": "Backend Engineer ",
+      "department": "Engineering",
+      "team": "Platform",
+      "location": "New York, NY",
+      "secondaryLocations": [{"location": "Remote (Canada)"}],
+      "publishedAt": "2026-12-01T09:00:00.000+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid",
+      "jobUrl": "https://example.com/acme/cccc-3333",
+      "descriptionHtml": "<h1>About</h1><ul><li><p>Python</p></li></ul>"
+    },
+    {
+      "id": "dddd-4444",
+      "title": "Data Analyst",
+      "location": "Denver, CO",
+      "secondaryLocations": [],
+      "isListed": true,
+      "isRemote": null,
+      "workplaceType": null,
+      "jobUrl": "https://example.com/acme/dddd-4444"
+    }
+  ]
+}
