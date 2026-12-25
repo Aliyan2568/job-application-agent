@@ -2,12 +2,28 @@
 
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import quote
+
+import httpx
 
 from app.schemas.common import JobSource
 from app.schemas.job import Job
 from app.schemas.preferences import CompanyBoard
 from app.sources.html_text import html_to_text
+from app.sources.http_client import SourceError, get_json
+from app.sources.parsing import parse_postings
 from app.sources.work_mode import read_work_mode
+
+API_URL = "https://api.lever.co/v0/postings"
+
+
+def fetch_jobs(client: httpx.Client, board: CompanyBoard) -> list[Job]:
+    """Return every open posting on a company's Lever board."""
+    url = f"{API_URL}/{quote(board.board, safe='')}"
+    data = get_json(client, url, params={"mode": "json"})
+    if not isinstance(data, list):
+        raise SourceError(f"{url}: unexpected response format")
+    return parse_postings(data, board, parse_job)
 
 
 def parse_job(posting: dict[str, Any], board: CompanyBoard) -> Job:

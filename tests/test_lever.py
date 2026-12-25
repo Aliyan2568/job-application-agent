@@ -4,8 +4,9 @@ import pytest
 
 from app.schemas.common import WorkMode
 from app.schemas.preferences import CompanyBoard
-from app.sources.lever import parse_job
-from tests.helpers import load_fixture
+from app.sources.http_client import SourceError
+from app.sources.lever import fetch_jobs, parse_job
+from tests.helpers import client_returning, load_fixture
 
 BOARD = CompanyBoard(company="Acme", source="lever", board="acme")
 
@@ -37,3 +38,23 @@ def test_parse_posting_with_missing_details(payload):
     assert job.work_mode is WorkMode.REMOTE
     assert job.description == ""
     assert job.posted_at is None
+
+
+def test_fetch_requests_the_board_as_json(payload):
+    requests = []
+    jobs = fetch_jobs(client_returning(payload, requests), BOARD)
+    assert [job.external_id for job in jobs] == ["aaaa-1111", "bbbb-2222"]
+    assert str(requests[0].url) == "https://api.lever.co/v0/postings/acme?mode=json"
+
+
+def test_fetch_empty_board():
+    assert fetch_jobs(client_returning([]), BOARD) == []
+
+
+def test_fetch_rejects_unexpected_format():
+    with pytest.raises(SourceError, match="unexpected response format"):
+        fetch_jobs(client_returning({"ok": True}), BOARD)
+
+
+def test_fetch_skips_malformed_posting(payload):
+    assert len(fetch_jobs(client_returning([{}, *payload]), BOARD)) == 2
