@@ -1,4 +1,4 @@
-"""Work out the work mode from a posting's location text."""
+"""Work out the work mode of a posting."""
 
 import re
 
@@ -10,6 +10,17 @@ PATTERNS = (
     (WorkMode.REMOTE, re.compile(r"\bremote\b", re.IGNORECASE)),
     (WorkMode.ONSITE, re.compile(r"\b(on-?site|in-office)\b", re.IGNORECASE)),
 )
+
+LABELS = {
+    "remote": WorkMode.REMOTE,
+    "hybrid": WorkMode.HYBRID,
+    "onsite": WorkMode.ONSITE,
+}
+
+
+def read_work_mode(label: str | None, location: str) -> WorkMode:
+    """Return the work mode a job board states, falling back to the location text."""
+    return LABELS.get((label or "").lower().replace("-", "")) or detect_work_mode(location)
 
 
 def detect_work_mode(location: str) -> WorkMode:

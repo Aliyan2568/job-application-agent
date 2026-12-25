@@ -3,7 +3,7 @@
 import pytest
 
 from app.schemas.common import WorkMode
-from app.sources.work_mode import detect_work_mode
+from app.sources.work_mode import detect_work_mode, read_work_mode
 
 
 @pytest.mark.parametrize(
@@ -19,3 +19,17 @@ from app.sources.work_mode import detect_work_mode
 )
 def test_detect_work_mode(location, expected):
     assert detect_work_mode(location) is expected
+
+
+@pytest.mark.parametrize(
+    ("label", "location", "expected"),
+    [
+        ("OnSite", "London", WorkMode.ONSITE),
+        ("on-site", "London", WorkMode.ONSITE),
+        ("hybrid", "Remote (Canada)", WorkMode.HYBRID),  # the label wins
+        ("unspecified", "Remote - US", WorkMode.REMOTE),
+        (None, "London", WorkMode.UNKNOWN),
+    ],
+)
+def test_read_work_mode(label, location, expected):
+    assert read_work_mode(label, location) is expected
