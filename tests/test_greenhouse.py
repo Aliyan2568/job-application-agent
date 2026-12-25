@@ -1,23 +1,19 @@
 """Tests for the Greenhouse client. No real requests are made."""
 
-import json
-from pathlib import Path
-
-import httpx
 import pytest
 
 from app.schemas.common import WorkMode
 from app.schemas.preferences import CompanyBoard
 from app.sources.greenhouse import fetch_jobs, parse_job
 from app.sources.http_client import SourceError
+from tests.helpers import client_returning, load_fixture
 
 BOARD = CompanyBoard(company="Acme", source="greenhouse", board="acme")
-FIXTURE = Path(__file__).parent / "fixtures" / "greenhouse_jobs.json"
 
 
 @pytest.fixture
 def payload():
-    return json.loads(FIXTURE.read_text(encoding="utf-8"))
+    return load_fixture("greenhouse_jobs.json")
 
 
 def test_parse_full_posting(payload):
@@ -43,20 +39,9 @@ def test_parse_posting_with_null_location(payload):
     assert parse_job(payload["jobs"][0] | {"location": None}, BOARD).location == ""
 
 
-def client_returning(body):
-    return httpx.Client(
-        transport=httpx.MockTransport(lambda request: httpx.Response(200, json=body))
-    )
-
-
 def test_fetch_requests_the_board_with_descriptions(payload):
     requests = []
-
-    def handler(request):
-        requests.append(request)
-        return httpx.Response(200, json=payload)
-
-    jobs = fetch_jobs(httpx.Client(transport=httpx.MockTransport(handler)), BOARD)
+    jobs = fetch_jobs(client_returning(payload, requests), BOARD)
     assert [job.external_id for job in jobs] == ["1001", "1002"]
     assert str(requests[0].url) == (
         "https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true"
@@ -78,4 +63,4 @@ def test_fetch_skips_malformed_posting(payload, caplog, broken):
     payload["jobs"].insert(0, broken)
     jobs = fetch_jobs(client_returning(payload), BOARD)
     assert len(jobs) == 2
-    assert "Skipped a malformed posting on acme" in caplog.text
+    assert "Skipped a malformed posting on greenhouse/acme" in caplog.text
