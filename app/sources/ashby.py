@@ -17,12 +17,12 @@ API_URL = "https://api.ashbyhq.com/posting-api/job-board"
 
 
 def fetch_jobs(client: httpx.Client, board: CompanyBoard) -> list[Job]:
-    """Return every open posting on a company's Ashby board."""
+    """Return every publicly listed posting on a company's Ashby board."""
     url = f"{API_URL}/{quote(board.board, safe='')}"
     data = get_json(client, url)
     if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
         raise SourceError(f"{url}: unexpected response format")
-    return parse_postings(data["jobs"], board, parse_job)
+    return parse_postings(filter(_is_listed, data["jobs"]), board, parse_job)
 
 
 def parse_job(posting: dict[str, Any], board: CompanyBoard) -> Job:
@@ -44,3 +44,8 @@ def parse_job(posting: dict[str, Any], board: CompanyBoard) -> Job:
         work_mode=read_work_mode(posting.get("workplaceType"), location),
         posted_at=posting.get("publishedAt"),
     )
+
+
+def _is_listed(posting: Any) -> bool:
+    """Return False for postings the company shares only by direct link."""
+    return not (isinstance(posting, dict) and posting.get("isListed") is False)

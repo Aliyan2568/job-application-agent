@@ -55,3 +55,9 @@ def test_fetch_rejects_unexpected_format(body):
 def test_fetch_skips_malformed_posting(payload):
     payload["jobs"] += [{}, None]
     assert len(fetch_jobs(client_returning(payload), BOARD)) == 2
+
+
+def test_fetch_leaves_out_unlisted_postings(payload):
+    payload["jobs"][0]["isListed"] = False
+    jobs = fetch_jobs(client_returning(payload), BOARD)
+    assert [job.external_id for job in jobs] == ["dddd-4444"]
