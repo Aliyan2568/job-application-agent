@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.schemas.common import WorkMode
+from app.schemas.common import Seniority, WorkMode
 from app.schemas.preferences import CompanyBoard
 from app.sources.ashby import fetch_jobs, parse_job
 from app.sources.http_client import SourceError
@@ -37,6 +37,11 @@ def test_parse_posting_with_missing_details(payload):
     assert job.work_mode is WorkMode.UNKNOWN
     assert job.department == ""
     assert job.posted_at is None
+
+
+def test_parse_reads_internship_from_employment_type(payload):
+    posting = payload["jobs"][0] | {"employmentType": "Intern"}
+    assert parse_job(posting, BOARD).seniority is Seniority.INTERN
 
 
 def test_fetch_requests_the_board(payload):

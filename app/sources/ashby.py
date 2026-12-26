@@ -11,6 +11,7 @@ from app.schemas.preferences import CompanyBoard
 from app.sources.html_text import html_to_text
 from app.sources.http_client import SourceError, get_json
 from app.sources.parsing import parse_postings
+from app.sources.seniority import read_seniority
 from app.sources.work_mode import read_work_mode
 
 API_URL = "https://api.ashbyhq.com/posting-api/job-board"
@@ -42,6 +43,7 @@ def parse_job(posting: dict[str, Any], board: CompanyBoard) -> Job:
         department=posting.get("department") or posting.get("team") or "",
         # isRemote is ignored because Ashby also sets it on hybrid jobs
         work_mode=read_work_mode(posting.get("workplaceType"), location),
+        seniority=read_seniority(posting.get("employmentType"), posting["title"]),
         posted_at=posting.get("publishedAt"),
     )
 
