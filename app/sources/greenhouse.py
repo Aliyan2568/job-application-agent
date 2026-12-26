@@ -12,6 +12,7 @@ from app.schemas.preferences import CompanyBoard
 from app.sources.html_text import html_to_text
 from app.sources.http_client import SourceError, get_json
 from app.sources.parsing import parse_postings
+from app.sources.seniority import detect_seniority
 from app.sources.work_mode import detect_work_mode
 
 API_URL = "https://boards-api.greenhouse.io/v1/boards"
@@ -44,5 +45,6 @@ def parse_job(posting: dict[str, Any], board: CompanyBoard) -> Job:
         location=location,
         department=", ".join(department["name"].strip() for department in departments),
         work_mode=detect_work_mode(location),
+        seniority=detect_seniority(posting["title"]),
         posted_at=posting.get("first_published"),
     )

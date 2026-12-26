@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.schemas.common import WorkMode
+from app.schemas.common import Seniority, WorkMode
 from app.schemas.preferences import CompanyBoard
 from app.sources.greenhouse import fetch_jobs, parse_job
 from app.sources.http_client import SourceError
@@ -37,6 +37,11 @@ def test_parse_posting_with_missing_details(payload):
 
 def test_parse_posting_with_null_location(payload):
     assert parse_job(payload["jobs"][0] | {"location": None}, BOARD).location == ""
+
+
+def test_parse_reads_seniority_from_title(payload):
+    posting = payload["jobs"][0] | {"title": "Senior Backend Engineer"}
+    assert parse_job(posting, BOARD).seniority is Seniority.SENIOR
 
 
 def test_fetch_requests_the_board_with_descriptions(payload):
