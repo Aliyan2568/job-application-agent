@@ -3,7 +3,7 @@
 import pytest
 
 from app.schemas.common import Seniority
-from app.sources.seniority import detect_seniority
+from app.sources.seniority import detect_seniority, read_seniority
 
 
 @pytest.mark.parametrize(
@@ -41,3 +41,16 @@ def test_detect_seniority(title, expected):
 )
 def test_misleading_titles(title, expected):
     assert detect_seniority(title) is expected
+
+
+@pytest.mark.parametrize(
+    ("employment_type", "title", "expected"),
+    [
+        ("Intern", "Software Engineer", Seniority.INTERN),
+        ("Internship", "Software Engineer", Seniority.INTERN),
+        ("FullTime", "Senior Engineer", Seniority.SENIOR),
+        (None, "Software Engineer, New Grad", Seniority.ENTRY),
+    ],
+)
+def test_read_seniority(employment_type, title, expected):
+    assert read_seniority(employment_type, title) is expected

@@ -35,3 +35,10 @@ def detect_seniority(title: str) -> Seniority:
         if pattern.search(title):
             return seniority
     return Seniority.UNKNOWN
+
+
+def read_seniority(employment_type: str | None, title: str) -> Seniority:
+    """Return INTERN if the job board labels the job that way, else check the title."""
+    if (employment_type or "").lower() in {"intern", "internship"}:
+        return Seniority.INTERN
+    return detect_seniority(title)
