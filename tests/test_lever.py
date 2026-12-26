@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.schemas.common import WorkMode
+from app.schemas.common import Seniority, WorkMode
 from app.schemas.preferences import CompanyBoard
 from app.sources.http_client import SourceError
 from app.sources.lever import fetch_jobs, parse_job
@@ -38,6 +38,11 @@ def test_parse_posting_with_missing_details(payload):
     assert job.work_mode is WorkMode.REMOTE
     assert job.description == ""
     assert job.posted_at is None
+
+
+def test_parse_reads_internship_from_commitment(payload):
+    payload[0]["categories"]["commitment"] = "Internship"
+    assert parse_job(payload[0], BOARD).seniority is Seniority.INTERN
 
 
 def test_fetch_requests_the_board_as_json(payload):
