@@ -2,26 +2,8 @@
 
 import pytest
 
-from app.schemas.job import Job
-from app.schemas.preferences import SearchPreferences
 from app.services.filters import matches_seniority, matches_title
-
-
-def make_job(**overrides) -> Job:
-    fields = {
-        "source": "lever",
-        "board": "acme",
-        "external_id": "1",
-        "company": "Acme",
-        "title": "Backend Engineer",
-        "url": "https://example.com/jobs/1",
-    }
-    return Job(**(fields | overrides))
-
-
-def make_preferences(**filters) -> SearchPreferences:
-    board = {"company": "Acme", "source": "lever", "board": "acme"}
-    return SearchPreferences(companies=[board], **filters)
+from tests.factories import make_job, make_preferences
 
 
 @pytest.mark.parametrize(
