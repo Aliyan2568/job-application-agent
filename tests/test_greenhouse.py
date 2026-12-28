@@ -35,8 +35,9 @@ def test_parse_posting_with_missing_details(payload):
     assert job.posted_at is None
 
 
-def test_parse_posting_with_null_location(payload):
-    assert parse_job(payload["jobs"][0] | {"location": None}, BOARD).location == ""
+@pytest.mark.parametrize("location", [None, {"name": None}, {"name": "N/A"}, {"name": "na"}])
+def test_parse_posting_without_a_real_location(payload, location):
+    assert parse_job(payload["jobs"][0] | {"location": location}, BOARD).location == ""
 
 
 def test_parse_reads_seniority_from_title(payload):

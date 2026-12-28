@@ -30,7 +30,7 @@ def fetch_jobs(client: httpx.Client, board: CompanyBoard) -> list[Job]:
 def parse_job(posting: dict[str, Any], board: CompanyBoard) -> Job:
     """Convert one Greenhouse posting to the common job format."""
     location = ((posting.get("location") or {}).get("name") or "").strip()
-    if location.upper() == "N/A":
+    if location.upper() in {"N/A", "NA"}:
         location = ""
     departments = posting.get("departments") or []
     return Job(
