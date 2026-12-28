@@ -38,6 +38,20 @@ The app uses the sample files in `data/` by default. To use your own, copy them
 to `data/resume.json` and `data/preferences.json`, edit the copies, and update the
 paths in `.env`. Git ignores both `.env` and your copies.
 
+### Search preferences
+
+| Setting | Effect |
+| --- | --- |
+| `companies` | Job boards to check. `source` is `greenhouse`, `lever`, or `ashby`, and `board` is the company's name in its job board URL |
+| `title_keywords` | Keep titles with at least one of these |
+| `excluded_title_keywords` | Drop titles with any of these |
+| `seniority_levels` | Any of `intern`, `entry`, `mid`, `senior`, `lead`. Jobs that state no level are kept |
+| `locations` | Office locations to keep. List each spelling, such as `New York` and `NYC` |
+| `include_remote` | Whether to keep remote jobs |
+| `remote_regions` | Where remote jobs must be open to. Jobs that name no region are kept |
+
+Only `companies` is required. An empty list means no restriction.
+
 ## Roadmap
 
 1. Find and score: command-line tool that prints a ranked shortlist
