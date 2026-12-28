@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.services.filters import matches_location, matches_seniority, matches_title
+from app.services.filters import filter_jobs, matches_location, matches_seniority, matches_title
 from tests.factories import make_job, make_preferences
 
 
@@ -91,3 +91,18 @@ def test_board_label_makes_a_plain_location_remote():
     job = make_job(location="United States", work_mode="remote")
     assert matches_location(job, preferences)
     assert not matches_location(job.model_copy(update={"work_mode": "onsite"}), preferences)
+
+
+def test_filter_jobs_applies_every_check():
+    wanted = make_job(external_id="1", location="New York", description="Build APIs")
+    jobs = [
+        make_job(external_id="2", location="London", description="Build APIs"),
+        wanted,
+        wanted,
+        make_job(external_id="3", location="New York", title="Recruiter"),
+        make_job(external_id="4", location="New York", seniority="senior"),
+    ]
+    preferences = make_preferences(
+        title_keywords=["engineer"], locations=["New York"], seniority_levels=["entry"]
+    )
+    assert filter_jobs(jobs, preferences) == [wanted]

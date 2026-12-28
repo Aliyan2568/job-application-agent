@@ -1,10 +1,26 @@
 """Checks that decide whether a job is worth scoring."""
 
+from collections.abc import Iterable
+
 from app.schemas.common import Seniority, WorkMode
 from app.schemas.job import Job
 from app.schemas.preferences import SearchPreferences
+from app.services.duplicates import remove_duplicates
 from app.services.keywords import contains_keyword
 from app.services.locations import is_open_remote, split_location
+
+
+def filter_jobs(jobs: Iterable[Job], preferences: SearchPreferences) -> list[Job]:
+    """Return the jobs worth scoring, without duplicates."""
+    matching = (
+        job
+        for job in jobs
+        if matches_title(job, preferences)
+        and matches_seniority(job, preferences)
+        and matches_location(job, preferences)
+    )
+    # Remove duplicates last, so the copy that is kept is in a wanted location
+    return remove_duplicates(matching)
 
 
 def matches_title(job: Job, preferences: SearchPreferences) -> bool:
