@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.services.filters import matches_seniority, matches_title
+from app.services.filters import matches_location, matches_seniority, matches_title
 from tests.factories import make_job, make_preferences
 
 
@@ -41,3 +41,53 @@ def test_matches_seniority(seniority, expected):
 
 def test_no_seniority_levels_allows_every_level():
     assert matches_seniority(make_job(seniority="senior"), make_preferences())
+
+
+@pytest.mark.parametrize(
+    ("location", "expected"),
+    [
+        ("New York, NY (HQ)", True),
+        ("San Francisco, CA • New York, NY", True),
+        ("US-NYC", True),
+        ("London, England", False),
+        ("Remote (US)", True),
+        ("US-Remote", True),
+        ("Remote - India", False),
+        ("Chicago, Remote", True),  # remote with no region named
+        ("Remote - New York", True),  # wanted locations count as remote regions
+        ("", True),
+    ],
+)
+def test_matches_location(location, expected):
+    preferences = make_preferences(
+        locations=["New York, NY", "New York", "NYC"], remote_regions=["US"]
+    )
+    assert matches_location(make_job(location=location), preferences) is expected
+
+
+def test_no_location_filters_allows_every_place():
+    assert matches_location(make_job(location="London"), make_preferences())
+    assert matches_location(make_job(location="Remote - India"), make_preferences())
+
+
+@pytest.mark.parametrize(
+    ("location", "work_mode", "expected"),
+    [
+        ("Remote - New York", "remote", False),
+        ("New York", "remote", False),  # labeled remote by the job board
+        ("", "remote", False),
+        ("New York, US-Remote", "remote", True),  # also has an office
+        ("New York", "hybrid", True),
+    ],
+)
+def test_remote_jobs_can_be_turned_off(location, work_mode, expected):
+    preferences = make_preferences(locations=["New York"], include_remote=False)
+    job = make_job(location=location, work_mode=work_mode)
+    assert matches_location(job, preferences) is expected
+
+
+def test_board_label_makes_a_plain_location_remote():
+    preferences = make_preferences(locations=["New York"], remote_regions=["United States"])
+    job = make_job(location="United States", work_mode="remote")
+    assert matches_location(job, preferences)
+    assert not matches_location(job.model_copy(update={"work_mode": "onsite"}), preferences)
