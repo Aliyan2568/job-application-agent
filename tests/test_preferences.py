@@ -12,6 +12,7 @@ def test_filters_are_optional():
     preferences = SearchPreferences(companies=[ACME])
     assert preferences.title_keywords == []
     assert preferences.include_remote is True
+    assert preferences.remote_regions == []
 
 
 def test_at_least_one_company_is_required():

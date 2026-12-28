@@ -26,6 +26,7 @@ class SearchPreferences(StrictModel):
     excluded_title_keywords: list[NonEmptyStr] = Field(default_factory=list)
     locations: list[NonEmptyStr] = Field(default_factory=list)
     include_remote: bool = True
+    remote_regions: list[NonEmptyStr] = Field(default_factory=list)
     seniority_levels: list[Seniority] = Field(default_factory=list)
 
     @model_validator(mode="after")
