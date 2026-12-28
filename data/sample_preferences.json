@@ -6,7 +6,8 @@
   ],
   "title_keywords": ["software engineer", "backend", "data engineer"],
   "excluded_title_keywords": ["manager", "director"],
-  "locations": ["New York", "San Francisco"],
+  "locations": ["New York", "NYC", "San Francisco", "SF"],
   "include_remote": true,
+  "remote_regions": ["US", "USA", "United States"],
   "seniority_levels": ["intern", "entry"]
 }
