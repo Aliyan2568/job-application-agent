@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.services.locations import split_location
+from app.services.locations import is_open_remote, split_location
 
 
 @pytest.mark.parametrize(
@@ -19,3 +19,17 @@ from app.services.locations import split_location
 )
 def test_split_location(location, office, remote):
     assert split_location(location) == (office, remote)
+
+
+@pytest.mark.parametrize(
+    ("place", "expected"),
+    [
+        ("Remote", True),
+        ("Fully remote", True),
+        ("Remote - Anywhere", True),
+        ("Remote (US)", False),
+        ("Remote - India", False),
+    ],
+)
+def test_is_open_remote(place, expected):
+    assert is_open_remote(place) is expected

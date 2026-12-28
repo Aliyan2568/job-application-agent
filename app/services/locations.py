@@ -22,3 +22,9 @@ def split_location(location: str) -> LocationParts:
         office=[place for place in places if place and not REMOTE.search(place)],
         remote=[place for place in places if REMOTE.search(place)],
     )
+
+
+def is_open_remote(place: str) -> bool:
+    """Return True if a remote place names no region, as in "Remote" or "Fully remote"."""
+    words = set(re.findall(r"\w+", place.lower()))
+    return words <= {"remote", "fully", "anywhere", "worldwide", "global"}
