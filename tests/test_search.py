@@ -22,3 +22,10 @@ def test_find_jobs_reports_failed_boards():
     result = find_jobs(client, SearchPreferences(companies=[LEVER]))
     assert result.jobs == []
     assert list(result.errors) == ["lever/acme"]
+
+
+def test_newest_jobs_come_first_and_undated_jobs_last():
+    old, undated = load_fixture("lever_postings.json")
+    new = old | {"id": "new", "text": "New role", "createdAt": old["createdAt"] + 1000}
+    result = find_jobs(client_returning([undated, old, new]), SearchPreferences(companies=[LEVER]))
+    assert [job.external_id for job in result.jobs] == ["new", old["id"], undated["id"]]
