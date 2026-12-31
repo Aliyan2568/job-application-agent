@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -21,6 +21,9 @@ class Settings(BaseSettings):
 
     resume_path: Path = Path("data/sample_resume.json")
     preferences_path: Path = Path("data/sample_preferences.json")
+
+    groq_api_key: SecretStr = SecretStr("")
+    groq_model: str = "openai/gpt-oss-120b"  # scoring needs a model with strict mode
 
     @field_validator("resume_path", "preferences_path")
     @classmethod
