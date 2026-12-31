@@ -80,8 +80,18 @@ class GroqLLM:
                 temperature=0,
                 max_completion_tokens=MAX_REPLY_TOKENS,
             )
-        except groq.APIError as error:
-            raise LLMError(f"Groq request failed ({type(error).__name__})") from error
+        except groq.RateLimitError as error:
+            raise LLMUnavailableError("Groq's rate limit was reached, try again later") from error
+        except (groq.AuthenticationError, groq.PermissionDeniedError) as error:
+            raise LLMUnavailableError("Groq rejected the request, check GROQ_API_KEY") from error
+        except groq.NotFoundError as error:
+            raise LLMUnavailableError(
+                f"Groq has no model named {self._model}, check GROQ_MODEL"
+            ) from error
+        except groq.APIConnectionError as error:
+            raise LLMUnavailableError("Could not connect to Groq") from error
+        except groq.APIStatusError as error:
+            raise LLMError(f"Groq returned HTTP {error.status_code}") from error
         return completion.choices[0].message.content or ""
 
 

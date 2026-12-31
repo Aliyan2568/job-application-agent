@@ -61,3 +61,35 @@ def test_missing_key_is_explained():
 
 def test_create_llm_with_a_key():
     assert isinstance(create_llm(Settings(_env_file=None, groq_api_key="test-key")), GroqLLM)
+
+
+@pytest.mark.parametrize(
+    ("status", "message"),
+    [
+        (429, "rate limit was reached"),
+        (401, "check GROQ_API_KEY"),
+        (403, "check GROQ_API_KEY"),
+        (404, "check GROQ_MODEL"),
+    ],
+)
+def test_failures_that_affect_every_request(status, message):
+    with pytest.raises(LLMUnavailableError, match=message):
+        make_llm(status=status).complete("system", "user", Rating)
+
+
+@pytest.mark.parametrize("status", [400, 413, 500])
+def test_failures_that_affect_one_request(status):
+    with pytest.raises(LLMError, match=f"HTTP {status}") as caught:
+        make_llm(status=status).complete("system", "user", Rating)
+    assert not isinstance(caught.value, LLMUnavailableError)
+    assert "private detail" not in str(caught.value)
+
+
+def test_connection_failure():
+    def handler(request):
+        raise httpx.ConnectError("offline")
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    llm = GroqLLM("test-key", "test-model", max_retries=0, http_client=client)
+    with pytest.raises(LLMUnavailableError, match="Could not connect"):
+        llm.complete("system", "user", Rating)
