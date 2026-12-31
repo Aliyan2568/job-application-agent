@@ -8,7 +8,8 @@ application themselves.
 
 **Status:** early development. Settings, data models, input file loading, and the
 Greenhouse, Lever, and Ashby clients are done, along with the job filters and AI scoring.
-The command-line tool is not implemented yet.
+The `jobs` command lists matching jobs. A command that ranks them with AI is not
+implemented yet.
 
 ## Structure
 
