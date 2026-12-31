@@ -23,8 +23,16 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(required=True, metavar="command")
     jobs = commands.add_parser("jobs", help="list open jobs that match your preferences")
+    jobs.add_argument("--limit", type=_positive_int, help="show at most this many jobs")
     jobs.set_defaults(run=_list_jobs)
     return parser
+
+
+def _positive_int(text: str) -> int:
+    number = int(text)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
 
 
 def _list_jobs(options: argparse.Namespace) -> int:
@@ -34,7 +42,7 @@ def _list_jobs(options: argparse.Namespace) -> int:
     with create_client() as client:
         result = find_jobs(client, preferences)
 
-    for job in result.jobs:
+    for job in result.jobs[: options.limit]:
         print(f"{format_job(job)}\n")
     print(f"{len(result.jobs)} of {result.checked} open jobs match.", file=sys.stderr)
     return 0

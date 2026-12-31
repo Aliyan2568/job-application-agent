@@ -38,3 +38,17 @@ def test_a_command_is_required(capsys):
     with pytest.raises(SystemExit):
         cli.main([])
     assert "command" in capsys.readouterr().err
+
+
+def test_limit_shortens_the_list_but_not_the_count(preferences_file, monkeypatch, capsys):
+    use_client(monkeypatch, client_returning(load_fixture("lever_postings.json")))
+    assert cli.main(["jobs", "--limit", "1"]) == 0
+    output = capsys.readouterr()
+    assert output.out.count("https://") == 1
+    assert "4 of 4 open jobs match." in output.err
+
+
+@pytest.mark.parametrize("limit", ["0", "-1", "many"])
+def test_invalid_limit_is_rejected(limit):
+    with pytest.raises(SystemExit):
+        cli.main(["jobs", "--limit", limit])
