@@ -14,4 +14,9 @@ def format_job(job: Job) -> str:
     if job.posted_at:
         details.append(f"posted {job.posted_at:%Y-%m-%d}")
     lines = [f"{job.title} at {job.company}", f"  {' | '.join(details)}", f"  {job.url}"]
-    return "\n".join(lines)
+    return "\n".join(map(_printable, lines))
+
+
+def _printable(text: str) -> str:
+    """Drop control characters, which could otherwise change the terminal."""
+    return "".join(character for character in text if character.isprintable())

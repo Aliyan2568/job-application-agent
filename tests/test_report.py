@@ -20,3 +20,9 @@ def test_format_job_with_every_detail():
 
 def test_format_job_leaves_out_unknown_details():
     assert format_job(make_job()).splitlines()[1] == "  Location not stated"
+
+
+def test_format_job_removes_control_characters():
+    text = format_job(make_job(title="Engineer\x1b[31m\nFake line", location="São Paulo"))
+    assert text.splitlines()[0] == "Engineer[31mFake line at Acme"
+    assert "São Paulo" in text
