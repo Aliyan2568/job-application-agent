@@ -2,11 +2,13 @@
 
 from app.schemas.assessment import FitAssessment
 from app.schemas.resume import Resume
+from app.services.llm import LLMError, LLMUnavailableError
 from app.services.scoring import (
     MAX_DESCRIPTION_CHARS,
     build_job_prompt,
     build_system_prompt,
     score_job,
+    score_jobs,
 )
 from tests.factories import make_job
 
@@ -61,3 +63,27 @@ def test_score_job_does_not_send_the_name():
     llm = FakeLLM(make_assessment())
     score_job(llm, RESUME, make_job())
     assert "Sam Sample" not in "".join(llm.prompts[0])
+
+
+def test_score_jobs_returns_the_best_first():
+    llm = FakeLLM(make_assessment(score=40), make_assessment(score=90))
+    result = score_jobs(llm, RESUME, [make_job(external_id="1"), make_job(external_id="2")])
+    assert [scored.job.external_id for scored in result.scored] == ["2", "1"]
+    assert result.stop_reason is None
+
+
+def test_score_jobs_continues_after_one_failure():
+    llm = FakeLLM(LLMError("bad reply"), make_assessment())
+    result = score_jobs(llm, RESUME, [make_job(external_id="1"), make_job(external_id="2")])
+    assert len(result.scored) == 1
+    assert result.errors == {"lever:acme:1": "bad reply"}
+    assert result.unscored == []
+
+
+def test_score_jobs_stops_when_the_model_is_unavailable():
+    jobs = [make_job(external_id=str(number)) for number in range(3)]
+    llm = FakeLLM(make_assessment(), LLMUnavailableError("limit reached"))
+    result = score_jobs(llm, RESUME, jobs)
+    assert len(result.scored) == 1
+    assert result.unscored == jobs[1:]
+    assert result.stop_reason == "limit reached"
