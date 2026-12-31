@@ -1,0 +1,40 @@
+"""Command-line interface."""
+
+import argparse
+import sys
+from collections.abc import Sequence
+
+from app.config import get_settings
+from app.services.loaders import load_preferences
+from app.services.report import format_job
+from app.services.search import find_jobs
+from app.sources.http_client import create_client
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    """Run the command and return its exit code."""
+    options = _build_parser().parse_args(arguments)
+    return options.run(options)
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m app", description="Find jobs worth applying to."
+    )
+    commands = parser.add_subparsers(required=True, metavar="command")
+    jobs = commands.add_parser("jobs", help="list open jobs that match your preferences")
+    jobs.set_defaults(run=_list_jobs)
+    return parser
+
+
+def _list_jobs(options: argparse.Namespace) -> int:
+    preferences = load_preferences(get_settings().preferences_path)
+    # Status messages go to stderr, so the job list can be saved to a file
+    print(f"Checking {len(preferences.companies)} job boards...", file=sys.stderr)
+    with create_client() as client:
+        result = find_jobs(client, preferences)
+
+    for job in result.jobs:
+        print(f"{format_job(job)}\n")
+    print(f"{len(result.jobs)} of {result.checked} open jobs match.", file=sys.stderr)
+    return 0
