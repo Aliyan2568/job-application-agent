@@ -38,6 +38,18 @@ The app uses the sample files in `data/` by default. To use your own, copy them
 to `data/resume.json` and `data/preferences.json`, edit the copies, and update the
 paths in `.env`. Git ignores both `.env` and your copies.
 
+### AI scoring
+
+Scoring uses [Groq](https://console.groq.com). Create an API key there and set
+`GROQ_API_KEY` in `.env`. Groq receives the job posting and your resume without your
+name, so leave anything private out of the resume file.
+
+Every requirement marked as met must quote the resume. The app checks each quote and
+sets aside any that is not really there.
+
+Groq's free plan limits requests per minute and per day, so narrow your preferences
+before scoring. If a limit is reached, finished scores are kept.
+
 ### Search preferences
 
 | Setting | Effect |
