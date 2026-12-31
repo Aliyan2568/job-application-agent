@@ -7,8 +7,8 @@ application themselves.
 `fetch jobs -> filter -> score against resume -> draft materials -> review -> track status`
 
 **Status:** early development. Settings, data models, input file loading, and the
-Greenhouse, Lever, and Ashby clients are done, along with the job filters. Scoring and
-the command-line tool are not implemented yet.
+Greenhouse, Lever, and Ashby clients are done, along with the job filters and AI scoring.
+The command-line tool is not implemented yet.
 
 ## Structure
 
