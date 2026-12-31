@@ -3,6 +3,7 @@
 from pydantic import Field
 
 from app.schemas.common import NonEmptyStr, StrictModel
+from app.schemas.job import Job
 
 
 class RequirementMatch(StrictModel):
@@ -19,3 +20,11 @@ class FitAssessment(StrictModel):
     summary: NonEmptyStr = Field(description="One or two sentences explaining the score")
     matches: list[RequirementMatch] = Field(description="Requirements the resume meets")
     gaps: list[NonEmptyStr] = Field(description="Requirements the resume does not show")
+
+
+class ScoredJob(StrictModel):
+    """A job and its assessment, after checking the evidence against the resume."""
+
+    job: Job
+    assessment: FitAssessment  # only matches with real resume quotes
+    unverified_matches: list[RequirementMatch]  # quotes not found in the resume
