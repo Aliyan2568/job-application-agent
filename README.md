@@ -38,6 +38,17 @@ The app uses the sample files in `data/` by default. To use your own, copy them
 to `data/resume.json` and `data/preferences.json`, edit the copies, and update the
 paths in `.env`. Git ignores both `.env` and your copies.
 
+## Usage
+
+List open jobs that match your preferences, newest first:
+
+```powershell
+python -m app jobs
+```
+
+Add `--limit 10` to show only the first 10, or `> jobs.txt` to save the list. This
+command does not use AI, so it needs no API key.
+
 ### AI scoring
 
 Scoring uses [Groq](https://console.groq.com). Create an API key there and set
