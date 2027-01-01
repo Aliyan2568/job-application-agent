@@ -118,3 +118,25 @@ def test_rank_explains_a_damaged_database(preferences_file, monkeypatch, capsys)
     (preferences_file.parent / "scores.db").write_text("not a database" * 100)
     assert cli.main(["rank"]) == 1
     assert "Could not use the score database" in capsys.readouterr().err
+
+
+def test_rank_scores_new_jobs_in_batches(preferences_file, monkeypatch, capsys):
+    use_postings(monkeypatch)
+    llm = FakeLLM(make_assessment(score=40), make_assessment(score=90))
+    monkeypatch.setattr(cli, "create_llm", lambda settings: llm)
+    assert cli.main(["rank", "--max-new", "1"]) == 0
+    assert "not scored yet: 1" in capsys.readouterr().err
+    assert cli.main(["rank", "--max-new", "1", "--limit", "1"]) == 0
+    assert "[90] Data Analyst" in capsys.readouterr().out
+    assert len(llm.prompts) == 2
+
+
+def test_rank_can_show_saved_scores_only(preferences_file, monkeypatch, capsys):
+    use_postings(monkeypatch)
+    assert cli.main(["rank", "--max-new", "0"]) == 0
+    assert "GROQ_API_KEY" not in capsys.readouterr().err
+
+
+def test_negative_max_new_is_rejected():
+    with pytest.raises(SystemExit):
+        cli.main(["rank", "--max-new", "-1"])

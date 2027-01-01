@@ -42,6 +42,12 @@ def _build_parser() -> argparse.ArgumentParser:
 
     rank = commands.add_parser("rank", help="score matching jobs with AI, best first")
     rank.add_argument("--limit", type=_positive_int, help="show at most this many jobs")
+    rank.add_argument(
+        "--max-new",
+        type=_whole_number,
+        default=DEFAULT_MAX_NEW,
+        help="score at most this many new jobs, or 0 for saved scores only (default: %(default)s)",
+    )
     rank.set_defaults(run=_rank_jobs)
     return parser
 
@@ -50,6 +56,13 @@ def _positive_int(text: str) -> int:
     number = int(text)
     if number < 1:
         raise argparse.ArgumentTypeError("must be at least 1")
+    return number
+
+
+def _whole_number(text: str) -> int:
+    number = int(text)
+    if number < 0:
+        raise argparse.ArgumentTypeError("must be 0 or more")
     return number
 
 
@@ -77,7 +90,7 @@ def _rank_jobs(options: argparse.Namespace) -> int:
             settings.groq_model,
             store,
             lambda: create_llm(settings),
-            DEFAULT_MAX_NEW,
+            options.max_new,
             show_progress,
         )
 
