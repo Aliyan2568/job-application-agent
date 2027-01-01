@@ -21,11 +21,12 @@ class Settings(BaseSettings):
 
     resume_path: Path = Path("data/sample_resume.json")
     preferences_path: Path = Path("data/sample_preferences.json")
+    database_path: Path = Path("data/scores.db")
 
     groq_api_key: SecretStr = SecretStr("")
     groq_model: str = "openai/gpt-oss-120b"  # scoring needs a model with strict mode
 
-    @field_validator("resume_path", "preferences_path")
+    @field_validator("resume_path", "preferences_path", "database_path")
     @classmethod
     def resolve_from_project_root(cls, path: Path) -> Path:
         """Make paths work no matter which folder the app is started from."""

@@ -9,6 +9,7 @@ from app.config import PROJECT_ROOT, Settings
 def clean_environment(monkeypatch):
     monkeypatch.delenv("RESUME_PATH", raising=False)
     monkeypatch.delenv("PREFERENCES_PATH", raising=False)
+    monkeypatch.delenv("DATABASE_PATH", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
 
 
@@ -16,6 +17,7 @@ def test_defaults_point_to_sample_files():
     settings = Settings(_env_file=None)
     assert settings.resume_path == PROJECT_ROOT / "data/sample_resume.json"
     assert settings.preferences_path == PROJECT_ROOT / "data/sample_preferences.json"
+    assert settings.database_path == PROJECT_ROOT / "data/scores.db"
 
 
 def test_relative_path_starts_from_project_root(monkeypatch, tmp_path):
