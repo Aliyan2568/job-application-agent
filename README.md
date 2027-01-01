@@ -50,6 +50,18 @@ python -m app jobs
 Add `--limit 10` to show only the first 10, or `> jobs.txt` to save the list. This
 command does not use AI, so it needs no API key.
 
+Score the matches against your resume with AI, best first:
+
+```powershell
+python -m app rank
+```
+
+Each run scores up to 10 new jobs, newest first, and saves the scores. Run it again to
+score the next 10. Change the number with `--max-new 25`, or use `--max-new 0` to show
+saved scores without using AI. `--limit` works here too.
+
+A job is scored again only if its posting, your resume, or the model changes.
+
 ### AI scoring
 
 Scoring uses [Groq](https://console.groq.com). Create an API key there and set
@@ -60,7 +72,8 @@ Every requirement marked as met must quote the resume. The app checks each quote
 sets aside any that is not really there.
 
 Groq's free plan limits requests per minute and per day, so narrow your preferences
-before scoring. If a limit is reached, finished scores are kept.
+before scoring. If a limit is reached, finished scores are kept in `data/scores.db`,
+which Git ignores.
 
 ### Search preferences
 
