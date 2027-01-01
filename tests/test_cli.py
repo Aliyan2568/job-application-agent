@@ -5,6 +5,7 @@ import pytest
 
 from app import cli
 from app.config import Settings
+from tests.fakes import FakeLLM, make_assessment
 from tests.helpers import client_returning, load_fixture
 
 PREFERENCES = """{"companies": [
@@ -17,13 +18,32 @@ PREFERENCES = """{"companies": [
 def preferences_file(tmp_path, monkeypatch):
     path = tmp_path / "preferences.json"
     path.write_text(PREFERENCES)
-    settings = Settings(_env_file=None, preferences_path=path)
+    settings = Settings(
+        _env_file=None,
+        preferences_path=path,
+        database_path=tmp_path / "scores.db",
+        groq_api_key="",
+    )
     monkeypatch.setattr(cli, "get_settings", lambda: settings)
     return path
 
 
 def use_client(monkeypatch, client):
     monkeypatch.setattr(cli, "create_client", lambda: client)
+
+
+def use_postings(monkeypatch):
+    """Serve two postings from one board, with the other board missing."""
+
+    def handler(request):
+        if request.url.path.endswith("/gone"):
+            return httpx.Response(404)
+        return httpx.Response(200, json=load_fixture("lever_postings.json"))
+
+    def create_client():
+        return httpx.Client(transport=httpx.MockTransport(handler))
+
+    monkeypatch.setattr(cli, "create_client", create_client)
 
 
 def test_jobs_lists_matches(preferences_file, monkeypatch, capsys):
@@ -56,12 +76,7 @@ def test_invalid_limit_is_rejected(limit):
 
 
 def test_one_failed_board_does_not_hide_the_others(preferences_file, monkeypatch, capsys):
-    def handler(request):
-        if request.url.path.endswith("/gone"):
-            return httpx.Response(404)
-        return httpx.Response(200, json=load_fixture("lever_postings.json"))
-
-    use_client(monkeypatch, httpx.Client(transport=httpx.MockTransport(handler)))
+    use_postings(monkeypatch)
     assert cli.main(["jobs"]) == 0
     output = capsys.readouterr()
     assert "Backend Engineer at Acme" in output.out
@@ -78,3 +93,28 @@ def test_invalid_preferences_are_explained(preferences_file, capsys):
     preferences_file.write_text("{}")
     assert cli.main(["jobs"]) == 1
     assert "companies: Field required" in capsys.readouterr().err
+
+
+def test_rank_prints_the_best_job_first(preferences_file, monkeypatch, capsys):
+    use_postings(monkeypatch)
+    llm = FakeLLM(make_assessment(score=40), make_assessment(score=90))
+    monkeypatch.setattr(cli, "create_llm", lambda settings: llm)
+    assert cli.main(["rank"]) == 0
+    output = capsys.readouterr()
+    assert output.out.index("[90] Data Analyst") < output.out.index("[40] Backend Engineer")
+    assert "Scored Backend Engineer at Acme" in output.err
+
+
+def test_rank_without_a_key_explains_what_to_do(preferences_file, monkeypatch, capsys):
+    use_postings(monkeypatch)
+    assert cli.main(["rank"]) == 1
+    errors = capsys.readouterr().err
+    assert "GROQ_API_KEY is not set" in errors
+    assert "not scored yet: 2" in errors
+
+
+def test_rank_explains_a_damaged_database(preferences_file, monkeypatch, capsys):
+    use_postings(monkeypatch)
+    (preferences_file.parent / "scores.db").write_text("not a database" * 100)
+    assert cli.main(["rank"]) == 1
+    assert "Could not use the score database" in capsys.readouterr().err
