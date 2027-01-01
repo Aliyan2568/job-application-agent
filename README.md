@@ -6,10 +6,8 @@ application themselves.
 
 `fetch jobs -> filter -> score against resume -> draft materials -> review -> track status`
 
-**Status:** early development. Settings, data models, input file loading, and the
-Greenhouse, Lever, and Ashby clients are done, along with the job filters and AI scoring.
-The `jobs` command lists matching jobs. A command that ranks them with AI is not
-implemented yet.
+**Status:** early development. The app can find matching jobs on Greenhouse, Lever, and
+Ashby and rank them against a resume. Drafting application materials is next.
 
 ## Structure
 
@@ -91,7 +89,7 @@ Only `companies` is required. An empty list means no restriction.
 
 ## Roadmap
 
-1. Find and score: command-line tool that prints a ranked shortlist
+1. Find and score: command-line tool that prints a ranked shortlist (done)
 2. Draft: tailored resume bullets and cover letters, with an unsupported-claim check
 3. Review and track: dashboard for approving drafts and tracking status
 4. Automate and measure: daily runs, tracing, and evals
