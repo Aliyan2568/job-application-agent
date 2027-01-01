@@ -1,5 +1,6 @@
 """Format jobs as text for the terminal."""
 
+from app.schemas.assessment import ScoredJob
 from app.schemas.common import Seniority, WorkMode
 from app.schemas.job import Job
 
@@ -15,6 +16,22 @@ def format_job(job: Job) -> str:
         details.append(f"posted {job.posted_at:%Y-%m-%d}")
     lines = [f"{job.title} at {job.company}", f"  {' | '.join(details)}", f"  {job.url}"]
     return "\n".join(map(_printable, lines))
+
+
+def format_scored_job(scored: ScoredJob) -> str:
+    """Return a job with its score and the reasons for it."""
+    assessment = scored.assessment
+    lines = [f"  {assessment.summary}"]
+    if assessment.matches:
+        met = "; ".join(match.requirement for match in assessment.matches)
+        lines.append(f"  Meets: {met}")
+    if assessment.gaps:
+        lines.append(f"  Gaps: {'; '.join(assessment.gaps)}")
+    if scored.unverified_matches:
+        claims = "; ".join(match.requirement for match in scored.unverified_matches)
+        lines.append(f"  Not backed by your resume: {claims}")
+    reasons = "\n".join(map(_printable, lines))
+    return f"[{assessment.score}] {format_job(scored.job)}\n{reasons}"
 
 
 def _printable(text: str) -> str:
