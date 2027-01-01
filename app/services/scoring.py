@@ -1,7 +1,6 @@
 """Score how well jobs fit a resume."""
 
-import logging
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
 from app.schemas.assessment import FitAssessment, ScoredJob
@@ -10,8 +9,6 @@ from app.schemas.resume import Resume
 from app.services.evidence import is_quoted_from
 from app.services.llm import LLM, LLMError, LLMUnavailableError
 from app.services.resume_text import resume_to_text
-
-logger = logging.getLogger(__name__)
 
 MAX_DESCRIPTION_CHARS = 12_000  # keeps one request within Groq's free limit per minute
 
@@ -45,23 +42,39 @@ class ScoringResult:
     stop_reason: str | None = None
 
 
-def score_jobs(llm: LLM, resume: Resume, jobs: Iterable[Job]) -> ScoringResult:
-    """Score several jobs, keeping finished scores if the model becomes unavailable."""
+def score_jobs(
+    llm: LLM,
+    resume: Resume,
+    jobs: Iterable[Job],
+    on_scored: Callable[[ScoredJob], None] = lambda scored: None,
+) -> ScoringResult:
+    """Score several jobs, keeping finished scores if the model becomes unavailable.
+
+    on_scored is called after each score, so it can be saved or shown right away.
+    """
     result = ScoringResult()
     remaining = list(jobs)
     while remaining:
         job = remaining[0]
         try:
-            result.scored.append(score_job(llm, resume, job))
+            scored = score_job(llm, resume, job)
         except LLMUnavailableError as error:
             result.stop_reason = str(error)
             break
         except LLMError as error:
             result.errors[job.key] = str(error)
+        else:
+            result.scored.append(scored)
+            on_scored(scored)
         remaining.pop(0)
     result.unscored = remaining
-    result.scored.sort(key=lambda scored: scored.assessment.score, reverse=True)
+    result.scored = sort_by_score(result.scored)
     return result
+
+
+def sort_by_score(scored_jobs: Iterable[ScoredJob]) -> list[ScoredJob]:
+    """Return scored jobs, best first."""
+    return sorted(scored_jobs, key=lambda scored: scored.assessment.score, reverse=True)
 
 
 def score_job(llm: LLM, resume: Resume, job: Job) -> ScoredJob:
@@ -74,8 +87,6 @@ def score_job(llm: LLM, resume: Resume, job: Job) -> ScoredJob:
     for match in assessment.matches:
         is_real = is_quoted_from(match.evidence, resume_text)
         (verified if is_real else unverified).append(match)
-    if unverified:
-        logger.warning("%s: %d claims are not in the resume", job.key, len(unverified))
     return ScoredJob(
         job=job,
         assessment=assessment.model_copy(update={"matches": verified}),

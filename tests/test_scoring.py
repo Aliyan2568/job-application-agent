@@ -1,6 +1,5 @@
 """Tests for job scoring. No real requests are made."""
 
-from app.schemas.assessment import FitAssessment
 from app.schemas.resume import Resume
 from app.services.llm import LLMError, LLMUnavailableError
 from app.services.scoring import (
@@ -11,28 +10,9 @@ from app.services.scoring import (
     score_jobs,
 )
 from tests.factories import make_job
+from tests.fakes import FakeLLM, make_assessment
 
 RESUME = Resume(name="Sam Sample", skills=["Python", "SQL"])
-
-
-class FakeLLM:
-    """Gives prepared replies in order, raising any that are exceptions."""
-
-    def __init__(self, *replies):
-        self.replies = list(replies)
-        self.prompts = []
-
-    def complete(self, system, user, reply_type):
-        self.prompts.append((system, user))
-        reply = self.replies.pop(0)
-        if isinstance(reply, Exception):
-            raise reply
-        return reply
-
-
-def make_assessment(score=80, evidence=("Python",)) -> FitAssessment:
-    matches = [{"requirement": quote, "evidence": quote} for quote in evidence]
-    return FitAssessment(score=score, summary="Good fit.", matches=matches, gaps=[])
 
 
 def test_system_prompt_contains_the_resume():
@@ -87,3 +67,11 @@ def test_score_jobs_stops_when_the_model_is_unavailable():
     assert len(result.scored) == 1
     assert result.unscored == jobs[1:]
     assert result.stop_reason == "limit reached"
+
+
+def test_score_jobs_reports_each_score_as_it_finishes():
+    finished = []
+    llm = FakeLLM(make_assessment(), LLMError("bad reply"), make_assessment())
+    jobs = [make_job(external_id=str(number)) for number in range(3)]
+    score_jobs(llm, RESUME, jobs, on_scored=finished.append)
+    assert [scored.job.external_id for scored in finished] == ["0", "2"]
