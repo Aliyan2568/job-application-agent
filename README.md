@@ -7,7 +7,8 @@ application themselves.
 `fetch jobs -> filter -> score against resume -> draft materials -> review -> track status`
 
 **Status:** early development. The app can find matching jobs on Greenhouse, Lever, and
-Ashby and rank them against a resume. Drafting application materials is next.
+Ashby and rank them against a resume. Drafting is in progress: resume bullets can be
+tailored to a job, but there is no command for it yet.
 
 ## Structure
 
